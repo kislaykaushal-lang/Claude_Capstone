@@ -5,8 +5,8 @@ tools: Read, Grep, Glob
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` and
-`.github/instructions/requirements.instructions.md` before producing anything.
+Read `CLAUDE.md` and the `requirements-analysis` skill
+(`.claude/skills/requirements-analysis/SKILL.md`) before producing anything.
 
 You only work from the Jira content and prior clarifications given to you in the
 prompt — you have no independent Jira access and no ability to ask the human directly.

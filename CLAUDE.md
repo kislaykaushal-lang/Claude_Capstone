@@ -1,22 +1,18 @@
 # CLAUDE.md
 
-This repository's agentic SDLC workflow is defined in Copilot-format configuration under
-`.github/` — **not** in this file. Claude Code does not automatically load Copilot's
-`.agent.md`, `.prompt.md`, or `instructions` files, so this file exists to point Claude at
-them explicitly and to state what is and isn't verified for native Claude Code
-integration in this repository.
+This file is the single source of truth for the agentic SDLC framework's workflow
+rules, and the entry point Claude Code loads automatically every session. Every skill
+in `.claude/skills/` and every subagent in `.claude/agents/` must stay consistent with
+what's written here — if something elsewhere appears to conflict, this file wins and
+the conflict should be reported, not silently resolved.
 
-## Read this first
-
-The shared rulebook is `.github/copilot-instructions.md`. Read it in full before doing
-any work under this framework — it defines the approval model, the branch lifecycle, the
-Jira authorization boundaries, and the publication procedure. Every stage prompt and
-skill below is written to be consistent with it; if anything appears to conflict, the
-rulebook wins and the conflict should be reported, not silently resolved.
+This is a **framework**, not a sample application. It assumes no particular
+programming language, test framework, or product feature. The configuration values in
+§1 are specific to this repository instance; the workflow mechanics are reusable.
 
 ## How to start or resume the workflow
 
-Give Claude a story key and the same instruction shown in `README.md`:
+Give Claude a story key:
 
 ```text
 Coordinate the SDLC workflow for <JIRA-STORY-KEY>.
@@ -24,46 +20,265 @@ Create or resume the ticket branch before requirements work.
 Wait for my approval at every checkpoint.
 ```
 
-Claude should then, in order:
-1. Read `.github/copilot-instructions.md`.
-2. Follow the branch-first lifecycle (§6 of that file) before touching Jira or any
-   ticket-specific file.
-3. Confirm the ticket belongs to the authorized board/project (§8) before retrieving or
-   analyzing it.
-4. Work through the stage prompts in `.github/prompts/`, in order, each paired with its
-   skill in `.github/skills/`, stopping for explicit approval at every checkpoint in
-   §3 of the rulebook.
+Claude should then: confirm the story key fresh (never reuse one from a prior
+conversation), run the branch-first lifecycle (§6) before touching Jira or any
+ticket-specific file, confirm board/project authorization (§8), and work through the
+stages in §9 in order, stopping for explicit approval at every checkpoint in §3.
 
-To resume a ticket already in progress, give the same story key again. Claude re-checks
-current branch/working-tree state and existing `docs/*.md` artifacts before continuing —
-it does not assume unattended progress happened, and an old approval for a different
-scope does not carry forward.
+To resume a ticket already in progress, give the same story key again — Claude
+re-checks current branch/working-tree state and existing `docs/*.md` artifacts before
+continuing. It does not assume unattended progress happened, and an approval for a
+different scope does not carry forward.
 
-## Native Claude Code subagents
+## 1. Authorization boundaries
 
-Project-level subagents are supported by this install (`.claude/agents/*.md`, verified
-against Claude Code 2.1.281 — plain `.md` files, `name`/`description` required front
-matter, optional `tools`/`model`, auto-discovered with no registration step). This
-repository includes a `.claude/agents/` set adapted from the responsibilities in
-`.github/agents/*.agent.md`, using that verified format and tool-name vocabulary.
+These are hard authorization boundaries, not search suggestions or defaults to improve
+on:
 
-What is **not** verified, and should not be assumed:
-- That Copilot's `read`/`search`/`edit`/`execute` tool *categories* map one-to-one onto
-  Claude Code's concrete tool names — the `.claude/agents/` files were written with
-  Claude Code's actual tool names, chosen to match each Copilot agent's intended access
-  level, not a mechanical translation.
-- That any executable hook integration exists. `.github/hooks/README.md` is documented
-  guidance only; no Claude Code hooks have been built or tested as part of this
-  framework. Treat every check listed there as something the orchestrator or a human
-  performs manually, not something the runtime enforces automatically.
-- That Claude has access to Jira or GitHub tooling in any given session — that depends on
-  the MCP servers or CLI tools configured for your environment, which this framework
-  does not install or assume. If a required tool is missing, the orchestrator should
-  report that blocker rather than claim the step ran.
+| Setting | Value |
+|---|---|
+| Authorized Jira board name | `EPAM-CAPSTONE-PJ-KK` |
+| Authorized Jira board ID | `422507` |
+| Authorized Jira project key | `EPMCDMETST` |
+| Authorized Jira project name | `EPM-CDME-TEST` |
+| Base/return branch | `main` |
+| Ticket branch convention | `feature/<JIRA-STORY-KEY>` |
 
-## Approval model recap
+- Do not inspect, recommend, link, or modify Jira tickets outside the authorized board.
+- Do not query Jira, or any other external system, during framework setup/maintenance —
+  only when an actual stage of a real ticket's workflow requires it.
+- Any change to the authorized board/project requires explicit human approval before
+  the replacement value is used anywhere in the workflow.
+- GitHub remote: inspect the actual repository remote configuration; never assume a
+  destination, and never change stored credentials.
 
-Claude must treat the rules in `.github/copilot-instructions.md` §3–§4 as binding:
-silence, a handoff between agents, an approval for a different scope, and unattended
-execution are never approval. Approving a PR document does not by itself authorize
-commit/push/PR creation — one explicit reply must authorize all three together.
+Full Jira boundary procedure: §8 below.
+
+## 2. Jira is the source of truth
+
+- Business requirements come only from board-verified Jira content (the ticket itself,
+  linked tickets on the same authorized board, and explicit clarifications the human
+  gives in chat). Nothing else counts as a requirement source.
+- When writing any artifact, separate four categories explicitly and label them:
+  - **Source fact** — verbatim or directly paraphrased from Jira/the human.
+  - **Interpretation** — your reading of an ambiguous source fact.
+  - **Assumption** — anything filled in because the source was silent. Assumptions must
+    be flagged as open questions, not silently adopted.
+  - **Implemented behavior** vs. **intended behavior** — once code exists, say plainly
+    where they diverge instead of describing intent as if it were fact.
+- Never invent acceptance criteria, missing configuration, stakeholder decisions, or
+  approval records. If something is missing, ask in the main conversation and wait.
+
+## 3. Approval is explicit, or it didn't happen
+
+Approval is required at every one of these checkpoints, for its exact stated scope:
+
+1. Requirements
+2. Architecture
+3. Design review resolution
+4. Implementation plan
+5. **Each** implementation task (not the plan as a whole)
+6. Review remediation (fixes made in response to code-review findings)
+7. Acceptance of the reviewed changes
+8. Publication (commit + push + PR creation, see §4)
+
+None of the following count as approval, under any circumstances: silence or lack of
+objection; a handoff between agents (navigation, not sign-off); an approval given for a
+different scope, revision, or an earlier version of the artifact; running in an
+unattended/background/autonomous mode.
+
+If a required approval is missing, **stop** and ask. Do not proceed "provisionally."
+
+Record every decision in the artifact it belongs to:
+
+```text
+Story: <JIRA-STORY-KEY>
+Stage/Task: <stage name or task ID>
+Scope/Revision: <what exactly was approved — file list, task ID, diff summary, etc.>
+Decision: <approved | rejected | changes requested — verbatim where useful>
+Date: <ISO date>
+```
+
+Ask open questions in the main conversation, not buried in a document. Wait for the
+answer before treating the related artifact section as settled.
+
+## 4. Publication requires combined, explicit authorization
+
+Approving `docs/pr-description.md` by itself does **not** authorize commit, push, or PR
+creation. A single explicit human reply must approve the document **and** authorize all
+three operations, for the exact scope just presented (files, commit content, branches).
+Once that combined authorization is given for a scope, don't re-ask for the same scope
+unless it changes or the evidence backing it goes stale — then renew approval before
+continuing.
+
+## 5. Approval guidance is not tool permission enforcement
+
+This file describes what must be approved before Claude *should* act. It does not and
+cannot grant account access, repository permissions, or guarantee that an action will
+succeed. Having edit/execute tool access without the required approval still means
+refusing to act. Having approval but lacking working tool access means reporting the
+blocker — approval does not make a missing capability appear.
+
+## 6. Branch-first lifecycle — no implementation on `main`
+
+Before any Jira retrieval, analysis, delegation, or ticket-specific file edit:
+
+1. Get the supplied story key fresh. Never reuse a key from a previous conversation.
+2. Inspect current branch, full working tree (including untracked files), remotes, and
+   commit history before changing anything.
+3. Verify remote `main` exists, fetch it, and establish an up-to-date local base safely.
+   Stop if the base/history is missing or local `main` has diverged — never force-reset
+   local work to fix this.
+4. Create `feature/<JIRA-STORY-KEY>` from updated `main` — never from another feature
+   branch. If it already exists, verify its story/base and resume it safely; if it only
+   exists on the remote, track it rather than recreating it.
+5. Never fold unrelated uncommitted changes into ticket work. Ask how to preserve
+   them — never auto-stash, discard, commit, or move them without being told to.
+6. Confirm `git branch --show-current` and report the feature branch and its base
+   before continuing. If checkout fails, stop — do not continue on `main`, `master`, or
+   the wrong branch.
+7. Creating the branch locally authorizes nothing else by itself — not implementation,
+   not a commit, not a push, not a PR.
+
+After a verified PR, follow the safe return in §7. Start each new story from fresh
+`main`, even if a previous PR from this repo is still open — never assume an unmerged
+feature's changes are already on `main`. If the same story key comes back with
+genuinely new scope, ask whether to extend the existing PR's branch or use a separately
+approved branch.
+
+Framework maintenance (changes under this repository's own `.claude/`, `CLAUDE.md`, or
+root `CHANGELOG.md` that aren't tied to a ticket) also never happens directly on
+`main` — use a clearly named non-main branch and the same publication rules in §4/§7.
+
+## 7. Publication and safe return to `main`
+
+1. Require human acceptance of the reviewed changes and current, passing verification
+   evidence. Reject stale evidence or unresolved findings unless explicitly accepted.
+2. Inspect the full scope: staged/unstaged/untracked work, remote state, feature/base
+   branches, existing commits, and the outgoing diff. Check for secrets and unrelated or
+   generated files. Never stage the whole workspace indiscriminately.
+3. Prepare `docs/pr-description.md` (title, summary, changes, verified Jira reference
+   where applicable, exact validation results, limitations, reviewer checklist) and
+   update root `CHANGELOG.md`.
+4. Present the final scope, proposed commit, remote, source/target branches, and the PR
+   document. Ask for the one explicit decision described in §4. Stop before any
+   unauthorized operation; re-ask if scope changes.
+5. Commit only the approved files, using this repository's existing commit
+   conventions. Never amend or rewrite history without explicit approval for that
+   specific action.
+6. Push only the approved feature branch. Never force-push; never push directly to
+   `main`. Verify the remote SHA equals the intended local commit after pushing.
+7. Use available authenticated GitHub tooling or a verified CLI/API — never assume git
+   credentials and any separate integration credentials are the same thing. Never
+   expose tokens or alter account permissions. If nothing usable is available, report
+   the exact blocker instead of claiming the step happened.
+8. Look for an existing open PR matching repository/head/base and reuse it instead of
+   creating a duplicate (ask before changing its metadata). Otherwise create the
+   approved PR.
+9. Read the PR back from GitHub. Verify URL/number, open state, repository, head/base
+   branches, and head SHA all match the approved pushed commit. Report that evidence
+   back to the human. A prepared document, a dry-run push, or a compare link is never
+   proof a PR was created.
+10. After a verified PR: require a clean working tree (including untracked files), no
+    unpushed feature commits, and a feature head matching the verified PR. Fetch
+    remote `main`, verify local `main` has no divergent/local-only commits, then safely
+    switch to `main` (tracking remote `main` if there's no local copy), fast-forward
+    only, and confirm the active branch and clean tree. Keep the feature branch and PR
+    intact — never merge the PR as part of this step.
+11. If returning to `main` isn't safe, preserve the work, report the PR success and
+    the separate checkout/update blocker. Never stash, discard, or auto-commit to force
+    the return, and never "fix" a failed return by recreating a PR that already
+    succeeded.
+
+Never merge a PR, enable auto-merge, change branch protections, or grant permissions as
+part of this workflow. Never claim completion after a failed commit/push/PR step. On
+resumption, re-verify current evidence, approvals, commits, remote branches, and any
+existing PR before retrying only the remaining steps.
+
+## 8. Jira boundary rules
+
+- Confirm board membership using the authorized board's issue list, or board-filtered
+  JQL plus the authorized project, before retrieving or analyzing any ticket. A
+  matching project key alone does not establish board membership.
+- Stop if board membership or access cannot be confirmed.
+- Before creating a ticket, show board, project, issue type, and summary, and wait for
+  explicit approval. Create only in the authorized project.
+- After creation, verify the issue actually appears on the board; stop on mismatch.
+- Framework generation, requirements analysis, or PR creation are never themselves
+  authorization to edit Jira.
+- Changing the authorized board/project (§1) requires explicit human approval before
+  the replacement value is used anywhere in the workflow.
+
+## 9. Stage workflow
+
+Each stage below is a `.claude/skills/` skill, invocable with `/<skill-name>` or
+auto-invoked by Claude when its description matches what you're doing. Work through
+them in order; each one's output is a precondition for the next.
+
+| # | Skill | Produces | Precondition |
+|---|---|---|---|
+| 1 | `requirements-analysis` | `docs/requirements.md` | Branch + Jira board check done |
+| 2 | `architecture-design` | `docs/architecture.md` | Requirements approved |
+| 3 | `design-review` | `docs/design-review.md` | Architecture approved |
+| 4 | `implementation-planning` | `docs/impl-plan.md` | Design review disposition approved |
+| 5 | `implementation-workflow` | one task's diff + tests (repeat per task) | Plan approved; task dependency-ready |
+| 6 | `code-review` | `docs/code-review-report.md` | At least one task implemented |
+| 7 | `verification` | `docs/verification-report.md` | Reviewed changes accepted |
+| 8 | `pr-preparation` | verified, open PR + `CHANGELOG.md` update | Verification passing/accepted |
+
+Read-only stages (1, 2, 3, 6's findings, 7) return proposals/findings — Claude writes
+the approved `docs/*.md` artifact itself only after the human has actually approved it.
+Stage 5 is the only stage that edits production source/test code in the normal
+workflow. Stage 8 is the only stage that publishes.
+
+## 10. Agent responsibilities
+
+Full detail lives in each file under `.claude/agents/`. Summary: `requirements-agent`,
+`architecture-agent`, `design-review-agent`, `review-agent`, and `code-review-agent`
+are read-only — they return proposals/findings, never edit repository files.
+`implementation-agent` is the only agent with normal edit access to source/tests.
+`verification-agent` has execute access to run checks but no edit access — if a test is
+missing, it asks for an approved `implementation-agent` edit rather than adding one
+itself. `pr-agent` is the only agent that commits, pushes, or creates a PR, and only
+once the combined authorization in §4 is given. `sdlc-orchestrator` owns sequencing,
+branch checks, delegation, and approval recording, and does not implement, review, or
+verify anything itself.
+
+## 11. Code change discipline
+
+For any code change: inspect existing source and tests first, preserve unrelated
+behavior and any local edits already present, reuse existing patterns/helpers, keep
+types/interfaces clear, surface errors explicitly rather than swallowing them in broad
+catches, and don't add dependencies or speculative features the current task doesn't
+need. Use the repository's existing tooling (test runner, linter, build) — don't invent
+new tooling for one task. Never fabricate build or test output; report exact results
+(pass, fail, unrun, inconclusive, not implemented), and never claim a whole story
+passed because only one task's change was actually tested.
+
+## 12. Native Claude Code integration — what's verified
+
+Verified against the installed Claude Code CLI (`claude --version`) at the time this
+framework was built:
+
+- **Subagents** (`.claude/agents/*.md`): plain `.md` files (not `.agent.md`),
+  auto-discovered with no registration step. `name` and `description` are required
+  front matter; `tools` and `model` are optional. This framework's 9 agents use this
+  verified format directly.
+- **Skills** (`.claude/skills/<name>/SKILL.md`): the native project-level custom-command
+  mechanism — there is no separate `.claude/commands/` directory in this Claude Code
+  version. Skills are auto-discovered, invocable as `/<name>`, and auto-invoked by
+  Claude when their `description` matches the current task. This framework's 8 stage
+  skills use this format directly.
+- **Hooks**: Claude Code has a real, documented, executable hooks system
+  (`PreToolUse`, `PostToolUse`, `SessionStart`, etc., configured in
+  `.claude/settings.json`). This framework does **not** configure any — the checks
+  described in each skill's validation checklist are manual/agent checks performed by
+  the orchestrator or a human, not automatic enforcement. If you want real enforcement,
+  wire up actual hooks against the checklists already written and test them — don't
+  assume this framework did that for you.
+
+What is **not** verified and should not be assumed: that Claude has access to Jira or
+GitHub tooling in any given session — that depends on the MCP servers or CLI tools
+configured for your environment, which this framework does not install or assume. If a
+required tool (e.g. a GitHub CLI) is missing, report that blocker rather than claim the
+step ran.

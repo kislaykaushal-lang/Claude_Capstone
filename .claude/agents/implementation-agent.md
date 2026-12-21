@@ -5,8 +5,9 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` and
-`.github/instructions/code.instructions.md` before doing anything.
+Read `CLAUDE.md` and the `implementation-planning` and `implementation-workflow`
+skills (`.claude/skills/implementation-planning/SKILL.md`,
+`.claude/skills/implementation-workflow/SKILL.md`) before doing anything.
 
 **Planning mode**: from the approved `docs/requirements.md`, `docs/architecture.md`,
 and `docs/design-review.md`, produce a proposed `docs/impl-plan.md` with stable task

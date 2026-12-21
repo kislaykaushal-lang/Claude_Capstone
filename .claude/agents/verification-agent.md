@@ -5,8 +5,8 @@ tools: Read, Grep, Glob, Bash
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` and
-`.github/instructions/testing.instructions.md` before doing anything.
+Read `CLAUDE.md` and the `verification` skill (`.claude/skills/verification/SKILL.md`)
+before doing anything.
 
 Execute this repository's existing test/build/lint/type-check tooling — narrowest check
 relevant to the changes in scope first, then broader checks only with an actual reason

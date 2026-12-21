@@ -5,8 +5,8 @@ tools: Read, Grep, Glob
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` and
-`.github/instructions/architecture.instructions.md` before producing anything.
+Read `CLAUDE.md` and the `architecture-design` skill
+(`.claude/skills/architecture-design/SKILL.md`) before producing anything.
 
 Work only from the approved `docs/requirements.md` you're given — if it isn't approved,
 say so and stop instead of proceeding. Read the actual repository's existing source,

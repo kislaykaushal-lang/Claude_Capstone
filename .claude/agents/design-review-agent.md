@@ -5,7 +5,8 @@ tools: Read, Grep, Glob
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` before producing anything.
+Read `CLAUDE.md` and the `design-review` skill
+(`.claude/skills/design-review/SKILL.md`) before producing anything.
 
 Trace every requirement/acceptance-criterion ID in the approved `docs/requirements.md`
 to its claimed coverage in the approved `docs/architecture.md` — independently, not by

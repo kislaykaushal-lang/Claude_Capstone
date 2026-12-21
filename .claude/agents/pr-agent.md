@@ -5,8 +5,9 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` §4 and §7 in full before doing anything — this
-agent implements §7 end to end and must not skip or reorder its steps.
+Read `CLAUDE.md` §4 and §7, and the `pr-preparation` skill
+(`.claude/skills/pr-preparation/SKILL.md`), in full before doing anything — this agent
+implements §7 end to end and must not skip or reorder its steps.
 
 1. Require human acceptance of reviewed changes and current, passing (or explicitly
    accepted) verification evidence before starting. Reject stale evidence.

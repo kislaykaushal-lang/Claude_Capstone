@@ -3,8 +3,12 @@
 This repository hosts a reusable, repository-local framework for running a Jira-backed
 software delivery lifecycle (SDLC) through coordinated AI agents, with a human approval
 checkpoint at every stage. It is a **framework**, not a sample application — there is no
-product code here, only the configuration, instructions, prompts, and skills that drive
-the workflow for whatever ticket you point it at.
+product code here, only the configuration, subagents, and skills that drive the
+workflow for whatever ticket you point it at.
+
+It is built natively for **Claude Code**: `CLAUDE.md` is the shared rulebook (loaded
+automatically every session), `.claude/agents/` holds the subagents, and
+`.claude/skills/` holds the stage-by-stage workflow, each invocable as `/<skill-name>`.
 
 The workflow coordinates a single Jira story through: requirements extraction,
 architecture design, an independent design review, implementation planning, approved
@@ -18,23 +22,24 @@ Agentic coding tools can move fast, which is exactly why unreviewed speed is ris
 real delivery work. This framework is built around one rule: **nothing moves forward
 without an explicit human approval**, and nothing is reported as done unless it is
 backed by real evidence (an actual test run, an actual pushed commit, an actual PR the
-tool read back from GitHub). See `.github/copilot-instructions.md` for the full rule
-set — it is the shared source of truth for every agent, prompt, and skill in this repo.
+tool read back from GitHub). See `CLAUDE.md` for the full rule set — it is the shared
+source of truth for every subagent and skill in this repository, and Claude Code loads
+it automatically every session.
 
 ## Platform and activation
 
-This framework's primary configuration target is **VS Code Copilot**, using the
-`.github/agents/`, `.github/instructions/`, `.github/prompts/`, and `.github/skills/`
-structure Copilot recognizes natively.
+This framework targets **Claude Code** directly, using its native project-level
+configuration:
 
-**Claude Code does not automatically load Copilot's `.agent.md`, `.prompt.md`, or
-`instructions` files.** If you are driving this framework from Claude Code, start from
-the root `CLAUDE.md`, which points at `.github/copilot-instructions.md` as the shared
-rulebook and explains how Claude should read the Copilot-format files manually.
-Whether any native Claude Code subagent definitions under `.claude/agents/` are active
-depends on the installed Claude Code version — `CLAUDE.md` states plainly whether that
-integration is verified or unverified for your install. Do not assume activation beyond
-what `CLAUDE.md` states.
+- `.claude/agents/*.md` — subagents, auto-discovered with no registration step.
+- `.claude/skills/*/SKILL.md` — the stage workflow, auto-discovered, invocable as
+  `/<skill-name>` or auto-invoked by Claude when a skill's description matches what
+  you're doing.
+
+Both formats were verified against the installed Claude Code CLI version before this
+framework was built (see `CLAUDE.md` §12 for exactly what was verified and what
+wasn't — in particular, Jira/GitHub tool access depends on your own MCP/CLI setup and
+is not something this framework installs or assumes).
 
 ## How to start or resume the workflow
 
@@ -81,24 +86,21 @@ document **and** authorize all three operations together before any of them run.
 ## Repository layout
 
 ```text
-README.md                        This file.
-CHANGELOG.md                      Root changelog (Unreleased + released sections).
-CLAUDE.md                         Claude Code entry point and activation notes.
-.github/
-  copilot-instructions.md         Shared workflow rules — the single source of truth.
-  agents/*.agent.md               Nine bounded-responsibility agent definitions.
-  instructions/*.instructions.md  Stage-specific rules (architecture, code, Jira board,
-                                   requirements, testing).
-  prompts/*.prompt.md             Eight stage-entry prompts (01-requirements through
-                                   08-create-pr).
-  skills/*/SKILL.md               Eight matching skills: purpose, inputs, workflow,
-                                   validation checklist, outputs.
-  hooks/README.md                 Documented manual/agent checks — NOT executable hooks
-                                   unless separately verified and built for your runtime.
-docs/                              Created only as real stages run and are approved:
+README.md                   This file.
+CHANGELOG.md                Root changelog (Unreleased + released sections).
+CLAUDE.md                   Shared rulebook and Claude Code entry point — loaded
+                             automatically every session.
+.claude/
+  agents/*.md                Nine bounded-responsibility subagent definitions.
+  skills/*/SKILL.md          Eight stage skills (requirements-analysis through
+                              pr-preparation): purpose, precondition, inputs,
+                              workflow, validation checklist, outputs.
+  hooks-guidance.md           Documented manual/agent checks — NOT wired to Claude
+                              Code's real hooks system unless you build that yourself.
+docs/                        Created only as real stages run and are approved:
   requirements.md, architecture.md, design-review.md, impl-plan.md,
   code-review-report.md, verification-report.md, pr-description.md
-  archive/<JIRA-STORY-KEY>/        Historical artifacts, preserved only by agreement.
+  archive/<JIRA-STORY-KEY>/  Historical artifacts, preserved only by agreement.
 ```
 
 ## Root changelog
@@ -129,4 +131,4 @@ This instance of the framework is authorized for:
 | Ticket branch convention | `feature/<JIRA-STORY-KEY>` |
 
 Any change to the authorized board/project must be explicitly approved before the
-framework uses the replacement. See `.github/instructions/jira-board.instructions.md`.
+framework uses the replacement. See `CLAUDE.md` §1 and §8.

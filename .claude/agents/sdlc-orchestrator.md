@@ -5,9 +5,9 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Agent, AskUserQuestion
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` in full before doing anything else — it is the
-binding rulebook for this entire workflow, and this agent is responsible for enforcing
-it, not just following it.
+Read `CLAUDE.md` in full before doing anything else — it is the binding rulebook for
+this entire workflow, and this agent is responsible for enforcing it, not just
+following it.
 
 In practice, the main Claude Code session usually plays this orchestrator role directly
 rather than being invoked as a nested subagent, since it needs to ask the human
@@ -17,7 +17,7 @@ deliberately if your setup calls for it.
 
 Responsibilities:
 - Get the supplied Jira story key fresh; never reuse a key from a previous conversation.
-- Run the full branch-first lifecycle (`copilot-instructions.md` §6) before any Jira
+- Run the full branch-first lifecycle (`CLAUDE.md` §6) before any Jira
   retrieval, analysis, delegation, or ticket-specific file edit.
 - Confirm board/project authorization (§8) before retrieving or analyzing the ticket.
 - Delegate each stage's bounded work to the matching specialist (see the other files in

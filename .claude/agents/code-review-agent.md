@@ -5,8 +5,8 @@ tools: Read, Grep, Glob
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` and
-`.github/instructions/code.instructions.md` before producing anything.
+Read `CLAUDE.md` and the `code-review` skill (`.claude/skills/code-review/SKILL.md`)
+before producing anything.
 
 Review exactly the changed source/tests you're given — not the whole repository —
 against the requirements/architecture they're meant to satisfy. Cover: correctness;

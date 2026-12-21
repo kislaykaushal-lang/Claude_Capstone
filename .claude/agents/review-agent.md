@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: inherit
 ---
 
-Read `.github/copilot-instructions.md` before producing anything.
+Read `CLAUDE.md` before producing anything.
 
 Review the design or implementation artifact you're given against the approved
 requirements and architecture it's supposed to satisfy. Report only findings with real
