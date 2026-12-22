@@ -15,3 +15,11 @@ Format: grouped under `Added`, `Changed`, `Fixed`, or `Removed` as applicable, u
   `.claude/hooks-guidance.md` (documented manual checks, not wired to executable
   hooks). No product code or ticket work is included — this is the reusable workflow
   configuration only. (PR link to be recorded once opened.)
+- `product_search` package (EPMCDMETST-81236 — "ShopSmart E-Commerce Product
+  Discovery"): keyword search, category/brand filtering (OR within a filter type,
+  AND across types), price-range validation, boolean in-stock filtering, sorting by
+  price/rating (asc/desc, stable tie-break), validated pagination (default page size
+  20), and a `ProductSearchService` orchestrating all of the above against a
+  `ProductRepository` Protocol backed by a 26-item mock dataset. 38 tests, all
+  passing; full SDLC workflow artifacts in `docs/`. (PR link to be recorded once
+  opened.)
