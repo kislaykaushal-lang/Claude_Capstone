@@ -11,8 +11,8 @@ that for you.
 
 ## Before implementation (`implementation-planning` → `implementation-workflow`)
 
-- Current branch is the correct `feature/<JIRA-STORY-KEY>`, not `main` or another
-  ticket's branch.
+- Current branch is the correct `feature/<slugified-confluence-page-title>`, not `main`
+  or another ticket's branch.
 - `docs/requirements.md`, `docs/architecture.md`, and `docs/design-review.md` are
   approved for this exact revision — not a stale approval for an earlier draft.
 - The specific task about to run has its own approval, and its listed dependencies

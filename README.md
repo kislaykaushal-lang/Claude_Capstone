@@ -1,16 +1,16 @@
 # Agentic SDLC Framework
 
-This repository hosts a reusable, repository-local framework for running a Jira-backed
-software delivery lifecycle (SDLC) through coordinated AI agents, with a human approval
-checkpoint at every stage. It is a **framework**, not a sample application — there is no
-product code here, only the configuration, subagents, and skills that drive the
-workflow for whatever ticket you point it at.
+This repository hosts a reusable, repository-local framework for running a
+Confluence-backed software delivery lifecycle (SDLC) through coordinated AI agents,
+with a human approval checkpoint at every stage. It is a **framework**, not a sample
+application — there is no product code here, only the configuration, subagents, and
+skills that drive the workflow for whatever Confluence page you point it at.
 
 It is built natively for **Claude Code**: `CLAUDE.md` is the shared rulebook (loaded
 automatically every session), `.claude/agents/` holds the subagents, and
 `.claude/skills/` holds the stage-by-stage workflow, each invocable as `/<skill-name>`.
 
-The workflow coordinates a single Jira story through: requirements extraction,
+The workflow coordinates a single Confluence-sourced requirement through: requirements extraction,
 architecture design, an independent design review, implementation planning, approved
 task-by-task implementation, independent code review, verification, and a verified,
 open GitHub pull request — never a description file or a compare link standing in for
@@ -38,30 +38,35 @@ configuration:
 
 Both formats were verified against the installed Claude Code CLI version before this
 framework was built (see `CLAUDE.md` §12 for exactly what was verified and what
-wasn't — in particular, Jira/GitHub tool access depends on your own MCP/CLI setup and
-is not something this framework installs or assumes).
+wasn't — in particular, Confluence/Jira MCP authentication and GitHub CLI (`gh`)
+access depend on your own setup and are not something this framework installs or
+assumes).
 
 ## How to start or resume the workflow
 
-Open a chat with your agentic coding tool in this repository and give it a story key:
+Open a chat with your agentic coding tool in this repository and give it a Confluence
+page title:
 
 ```text
-Coordinate the SDLC workflow for <JIRA-STORY-KEY>.
-Create or resume the ticket branch before requirements work.
+Coordinate the SDLC workflow for the Confluence page "<PAGE TITLE>".
+Create or resume the feature branch before requirements work.
 Wait for my approval at every checkpoint.
 ```
 
 The orchestrator will:
-1. Confirm the supplied story key and inspect the repository's branch/remote/working-tree
-   state before touching anything.
-2. Create or safely resume `feature/<JIRA-STORY-KEY>` from an up-to-date `main`.
-3. Confirm the ticket belongs to the authorized Jira board/project before retrieving or
+1. Confirm the supplied page title fresh and inspect the repository's
+   branch/remote/working-tree state before touching anything.
+2. Create or safely resume `feature/<slugified-confluence-page-title>` from an
+   up-to-date `main`.
+3. Confirm the page belongs to the authorized Confluence space before retrieving or
    analyzing it.
 4. Walk the stages below, stopping for your explicit approval at each checkpoint.
 
-To resume an in-progress ticket, give the same story key again — the orchestrator
+To resume work already in progress, give the same page title again — the orchestrator
 re-checks current branch state, existing artifacts, and prior approvals before
-continuing; it does not assume unattended progress happened while you were away.
+continuing; it does not assume unattended progress happened while you were away. Since
+a Confluence page can be edited after the branch starts (unlike an immutable Jira
+ticket), it also re-fetches the page and flags if the content has materially changed.
 
 ## Approval checkpoints
 
@@ -75,11 +80,12 @@ document **and** authorize all three operations together before any of them run.
 ## Branch lifecycle
 
 - Base/return branch: `main`.
-- Ticket branches: `feature/<JIRA-STORY-KEY>`, created from an up-to-date `main`.
+- Feature branches: `feature/<slugified-confluence-page-title>`, created from an
+  up-to-date `main`.
 - No ticket implementation, and no framework maintenance, happens directly on `main`.
 - After a verified PR is created, the orchestrator safely returns to an up-to-date
   `main` (fast-forward only) without merging the PR or discarding any work. The next
-  story always starts from fresh `main`, even if a prior PR is still open.
+  piece of work always starts from fresh `main`, even if a prior PR is still open.
 - Unrelated uncommitted work already in the tree is never auto-stashed, committed, or
   discarded — you'll be asked how to preserve it before ticket work proceeds.
 
@@ -100,14 +106,15 @@ CLAUDE.md                   Shared rulebook and Claude Code entry point — load
 docs/                        Created only as real stages run and are approved:
   requirements.md, architecture.md, design-review.md, impl-plan.md,
   code-review-report.md, verification-report.md, pr-description.md
-  archive/<JIRA-STORY-KEY>/  Historical artifacts, preserved only by agreement.
+  archive/<slugified-confluence-page-title>/  Historical artifacts, preserved only by
+                              agreement.
 ```
 
 ## Root changelog
 
 `CHANGELOG.md` at the repository root is the single active change log, kept under an
-`Unreleased` section until entries are tied to a verified PR/story reference. There is
-no competing `docs/changelog.md` — do not create one.
+`Unreleased` section until entries are tied to a verified PR/Confluence reference.
+There is no competing `docs/changelog.md` — do not create one.
 
 ## Outcome of a completed run
 
@@ -123,12 +130,9 @@ This instance of the framework is authorized for:
 
 | Setting | Value |
 |---|---|
-| Jira board name | `EPAM-CAPSTONE-PJ-KK` |
-| Jira board ID | `422507` |
-| Jira project key | `EPMCDMETST` |
-| Jira project name | `EPM-CDME-TEST` |
+| Authorized Confluence space key | `~kislay_kaushal@epam.com` |
 | Base/return branch | `main` |
-| Ticket branch convention | `feature/<JIRA-STORY-KEY>` |
+| Ticket branch convention | `feature/<slugified-confluence-page-title>` |
 
-Any change to the authorized board/project must be explicitly approved before the
-framework uses the replacement. See `CLAUDE.md` §1 and §8.
+Any change to the authorized space must be explicitly approved before the framework
+uses the replacement. See `CLAUDE.md` §1 and §8.

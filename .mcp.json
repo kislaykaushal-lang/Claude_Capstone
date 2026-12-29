@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "jira": {
+      "type": "http",
+      "url": "https://mcp.epam.com/mcp/jira"
+    },
+    "confluence": {
+      "type": "http",
+      "url": "https://mcp.epam.com/mcp/kb"
+    }
+  }
+}
