@@ -34,6 +34,15 @@ reference.
 - `docs/framework/workflow-guide.md` explaining the workflow, agents and commands.
 - `.gitignore` for `.env`, Python caches and temporary audit files.
 
+- `product_search` package (EPMCDMETST-81236 — "ShopSmart E-Commerce Product
+  Discovery"): keyword search, category/brand filtering (OR within a filter type,
+  AND across types), price-range validation, boolean in-stock filtering, sorting by
+  price/rating (asc/desc, stable tie-break), validated pagination (default page size
+  20), and a `ProductSearchService` orchestrating all of the above against a
+  `ProductRepository` Protocol backed by a 26-item mock dataset. 38 tests, all
+  passing; full SDLC workflow artifacts in `docs/`. (PR link to be recorded once
+  opened.)
+
 ### Changed
 - Stage documents moved from `docs/` to `docs/work-items/<work-item>/`; framework
   documents to `docs/framework/`.
