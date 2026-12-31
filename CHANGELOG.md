@@ -43,6 +43,10 @@ reference.
   passing; full SDLC workflow artifacts in `docs/`. (PR link to be recorded once
   opened.)
 
+- Expense reimbursement backend, tasks T1 and T2 (`backend/`): Spring Boot skeleton,
+  shared error format, token sign-in, roles, seed data, append-only audit trail and log
+  sanitising.
+
 ### Changed
 - Stage documents moved from `docs/` to `docs/work-items/<work-item>/`; framework
   documents to `docs/framework/`.
