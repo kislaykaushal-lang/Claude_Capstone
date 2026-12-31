@@ -28,9 +28,9 @@ changes about to be published.
 1. Inspect the full scope: staged/unstaged/untracked state, remote, branches,
    existing commits, outgoing diff. Check for secrets and unrelated/generated files.
    Never stage the whole workspace indiscriminately.
-2. Write `docs/pr-description.md`: title, brief summary, changes, verified Jira
-   reference where applicable, exact validation results, limitations, and a reviewer
-   checklist.
+2. Write `docs/pr-description.md`: title, brief summary, changes, verified Confluence
+   page reference where applicable, exact validation results, limitations, and a
+   reviewer checklist.
 3. Update root `CHANGELOG.md` under `Unreleased`, grouped `Added`/`Changed`/`Fixed`/
    `Removed` as applicable — no invented PR numbers, releases, or dates.
 4. Present the final scope, proposed commit, remote, branches, and the PR document,

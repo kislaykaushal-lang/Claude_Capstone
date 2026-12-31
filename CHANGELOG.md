@@ -4,7 +4,8 @@ All notable changes to this repository are recorded here. This is the single act
 changelog — there is no `docs/changelog.md`.
 
 Format: grouped under `Added`, `Changed`, `Fixed`, or `Removed` as applicable, under an
-`## Unreleased` section until entries are tied to a verified PR and/or Jira reference.
+`## Unreleased` section until entries are tied to a verified PR and/or Confluence/Jira
+reference.
 
 ## Unreleased
 

@@ -12,23 +12,26 @@ programming language, test framework, or product feature. The configuration valu
 
 ## How to start or resume the workflow
 
-Give Claude a story key:
+Give Claude a Confluence page title:
 
 ```text
-Coordinate the SDLC workflow for <JIRA-STORY-KEY>.
-Create or resume the ticket branch before requirements work.
+Coordinate the SDLC workflow for the Confluence page "<PAGE TITLE>".
+Create or resume the feature branch before requirements work.
 Wait for my approval at every checkpoint.
 ```
 
-Claude should then: confirm the story key fresh (never reuse one from a prior
-conversation), run the branch-first lifecycle (§6) before touching Jira or any
-ticket-specific file, confirm board/project authorization (§8), and work through the
-stages in §9 in order, stopping for explicit approval at every checkpoint in §3.
+Claude should then: confirm the page title fresh (never reuse one from a prior
+conversation), run the branch-first lifecycle (§6) before touching Confluence or any
+ticket-specific file, confirm space authorization (§8), and work through the stages in
+§9 in order, stopping for explicit approval at every checkpoint in §3.
 
-To resume a ticket already in progress, give the same story key again — Claude
+To resume work already in progress, give the same page title again — Claude
 re-checks current branch/working-tree state and existing `docs/*.md` artifacts before
 continuing. It does not assume unattended progress happened, and an approval for a
-different scope does not carry forward.
+different scope does not carry forward. Because a Confluence page can be edited after
+a branch starts (unlike an immutable Jira ticket), also re-fetch the page and flag if
+its content has materially changed since the branch was created — don't silently keep
+working from a stale read.
 
 ## 1. Authorization boundaries
 
@@ -37,30 +40,30 @@ on:
 
 | Setting | Value |
 |---|---|
-| Authorized Jira board name | `EPAM-CAPSTONE-PJ-KK` |
-| Authorized Jira board ID | `422507` |
-| Authorized Jira project key | `EPMCDMETST` |
-| Authorized Jira project name | `EPM-CDME-TEST` |
+| Authorized Confluence space key | `~kislay_kaushal@epam.com` |
 | Base/return branch | `main` |
-| Ticket branch convention | `feature/<JIRA-STORY-KEY>` |
+| Ticket branch convention | `feature/<slugified-confluence-page-title>` (lowercase; runs of non-alphanumeric characters collapsed to a single hyphen; trimmed to a reasonable length, ~50 characters) |
 
-- Do not inspect, recommend, link, or modify Jira tickets outside the authorized board.
-- Do not query Jira, or any other external system, during framework setup/maintenance —
-  only when an actual stage of a real ticket's workflow requires it.
-- Any change to the authorized board/project requires explicit human approval before
-  the replacement value is used anywhere in the workflow.
+- Do not inspect, recommend, link, or modify Confluence pages outside the authorized
+  space.
+- Do not query Confluence, or any other external system, during framework
+  setup/maintenance — only when an actual stage of a real workflow run requires it.
+- Any change to the authorized space requires explicit human approval before the
+  replacement value is used anywhere in the workflow.
 - GitHub remote: inspect the actual repository remote configuration; never assume a
   destination, and never change stored credentials.
 
-Full Jira boundary procedure: §8 below.
+Full Confluence boundary procedure: §8 below.
 
-## 2. Jira is the source of truth
+## 2. Confluence is the source of truth
 
-- Business requirements come only from board-verified Jira content (the ticket itself,
-  linked tickets on the same authorized board, and explicit clarifications the human
-  gives in chat). Nothing else counts as a requirement source.
+- Business requirements come only from space-verified Confluence content (the page
+  itself, pages linked from it within the same authorized space, and explicit
+  clarifications the human gives in chat). Nothing else counts as a requirement
+  source.
 - When writing any artifact, separate four categories explicitly and label them:
-  - **Source fact** — verbatim or directly paraphrased from Jira/the human.
+  - **Source fact** — verbatim or directly paraphrased from the Confluence page/the
+    human.
   - **Interpretation** — your reading of an ambiguous source fact.
   - **Assumption** — anything filled in because the source was silent. Assumptions must
     be flagged as open questions, not silently adopted.
@@ -92,7 +95,7 @@ If a required approval is missing, **stop** and ask. Do not proceed "provisional
 Record every decision in the artifact it belongs to:
 
 ```text
-Story: <JIRA-STORY-KEY>
+Reference: <Confluence page title> (space ~kislay_kaushal@epam.com)
 Stage/Task: <stage name or task ID>
 Scope/Revision: <what exactly was approved — file list, task ID, diff summary, etc.>
 Decision: <approved | rejected | changes requested — verbatim where useful>
@@ -121,17 +124,18 @@ blocker — approval does not make a missing capability appear.
 
 ## 6. Branch-first lifecycle — no implementation on `main`
 
-Before any Jira retrieval, analysis, delegation, or ticket-specific file edit:
+Before any Confluence retrieval, analysis, delegation, or ticket-specific file edit:
 
-1. Get the supplied story key fresh. Never reuse a key from a previous conversation.
+1. Get the supplied Confluence page title fresh. Never reuse one from a previous
+   conversation.
 2. Inspect current branch, full working tree (including untracked files), remotes, and
    commit history before changing anything.
 3. Verify remote `main` exists, fetch it, and establish an up-to-date local base safely.
    Stop if the base/history is missing or local `main` has diverged — never force-reset
    local work to fix this.
-4. Create `feature/<JIRA-STORY-KEY>` from updated `main` — never from another feature
-   branch. If it already exists, verify its story/base and resume it safely; if it only
-   exists on the remote, track it rather than recreating it.
+4. Create `feature/<slugified-confluence-page-title>` from updated `main` — never from
+   another feature branch. If it already exists, verify its page/base and resume it
+   safely; if it only exists on the remote, track it rather than recreating it.
 5. Never fold unrelated uncommitted changes into ticket work. Ask how to preserve
    them — never auto-stash, discard, commit, or move them without being told to.
 6. Confirm `git branch --show-current` and report the feature branch and its base
@@ -140,11 +144,12 @@ Before any Jira retrieval, analysis, delegation, or ticket-specific file edit:
 7. Creating the branch locally authorizes nothing else by itself — not implementation,
    not a commit, not a push, not a PR.
 
-After a verified PR, follow the safe return in §7. Start each new story from fresh
-`main`, even if a previous PR from this repo is still open — never assume an unmerged
-feature's changes are already on `main`. If the same story key comes back with
-genuinely new scope, ask whether to extend the existing PR's branch or use a separately
-approved branch.
+After a verified PR, follow the safe return in §7. Start each new piece of work from
+fresh `main`, even if a previous PR from this repo is still open — never assume an
+unmerged feature's changes are already on `main`. If the same page title comes back,
+re-fetch the page first: if its content has materially changed since the branch was
+created, treat it as genuinely new scope and ask whether to extend the existing PR's
+branch or use a separately approved branch.
 
 Framework maintenance (changes under this repository's own `.claude/`, `CLAUDE.md`, or
 root `CHANGELOG.md` that aren't tied to a ticket) also never happens directly on
@@ -157,9 +162,9 @@ root `CHANGELOG.md` that aren't tied to a ticket) also never happens directly on
 2. Inspect the full scope: staged/unstaged/untracked work, remote state, feature/base
    branches, existing commits, and the outgoing diff. Check for secrets and unrelated or
    generated files. Never stage the whole workspace indiscriminately.
-3. Prepare `docs/pr-description.md` (title, summary, changes, verified Jira reference
-   where applicable, exact validation results, limitations, reviewer checklist) and
-   update root `CHANGELOG.md`.
+3. Prepare `docs/pr-description.md` (title, summary, changes, verified Confluence page
+   reference where applicable, exact validation results, limitations, reviewer
+   checklist) and update root `CHANGELOG.md`.
 4. Present the final scope, proposed commit, remote, source/target branches, and the PR
    document. Ask for the one explicit decision described in §4. Stop before any
    unauthorized operation; re-ask if scope changes.
@@ -195,19 +200,22 @@ part of this workflow. Never claim completion after a failed commit/push/PR step
 resumption, re-verify current evidence, approvals, commits, remote branches, and any
 existing PR before retrying only the remaining steps.
 
-## 8. Jira boundary rules
+## 8. Confluence boundary rules
 
-- Confirm board membership using the authorized board's issue list, or board-filtered
-  JQL plus the authorized project, before retrieving or analyzing any ticket. A
-  matching project key alone does not establish board membership.
-- Stop if board membership or access cannot be confirmed.
-- Before creating a ticket, show board, project, issue type, and summary, and wait for
-  explicit approval. Create only in the authorized project.
-- After creation, verify the issue actually appears on the board; stop on mismatch.
+- Confirm space membership by fetching the page directly and checking its actual
+  space key against the authorized space (§1), before retrieving or analyzing it. A
+  matching title alone does not establish space membership — titles aren't unique
+  across spaces.
+- Stop if space membership or access cannot be confirmed.
+- Before creating or editing a Confluence page as part of this workflow, show space,
+  title, and a content summary, and wait for explicit approval. Create/edit only in
+  the authorized space.
+- After creating or editing a page, verify it actually appears in the authorized
+  space with the expected title; stop on mismatch.
 - Framework generation, requirements analysis, or PR creation are never themselves
-  authorization to edit Jira.
-- Changing the authorized board/project (§1) requires explicit human approval before
-  the replacement value is used anywhere in the workflow.
+  authorization to edit Confluence.
+- Changing the authorized space (§1) requires explicit human approval before the
+  replacement value is used anywhere in the workflow.
 
 ## 9. Stage workflow
 
@@ -217,7 +225,7 @@ them in order; each one's output is a precondition for the next.
 
 | # | Skill | Produces | Precondition |
 |---|---|---|---|
-| 1 | `requirements-analysis` | `docs/requirements.md` | Branch + Jira board check done |
+| 1 | `requirements-analysis` | `docs/requirements.md` | Branch + Confluence space check done |
 | 2 | `architecture-design` | `docs/architecture.md` | Requirements approved |
 | 3 | `design-review` | `docs/design-review.md` | Architecture approved |
 | 4 | `implementation-planning` | `docs/impl-plan.md` | Design review disposition approved |
@@ -277,8 +285,22 @@ framework was built:
   wire up actual hooks against the checklists already written and test them — don't
   assume this framework did that for you.
 
-What is **not** verified and should not be assumed: that Claude has access to Jira or
-GitHub tooling in any given session — that depends on the MCP servers or CLI tools
-configured for your environment, which this framework does not install or assume. If a
-required tool (e.g. a GitHub CLI) is missing, report that blocker rather than claim the
-step ran.
+- **Project MCP servers** (`.mcp.json`, repo root): defines `jira` and `confluence` as
+  remote HTTP-transport MCP servers (`https://mcp.epam.com/mcp/jira` and
+  `https://mcp.epam.com/mcp/kb`). This file only declares the connection — it carries
+  no credentials. The first time a `claude` session in this repo actually calls one of
+  these servers' tools, Claude Code handles authentication itself (an OAuth-style
+  login flow, the same pattern used for the `gh` CLI's device-code flow in this
+  project's PR history); nothing here should be assumed connected until that flow has
+  actually completed once for the person running it. GitHub is intentionally **not**
+  declared here — this repo's GitHub access goes through the `gh` CLI directly (see
+  `pr-agent.md` / §7), not an MCP server, to avoid two separate GitHub auth paths. The
+  `jira` entry remains declared for optional ad hoc use, but per §1/§2/§8 the SDLC
+  workflow itself no longer sources requirements or authorization from Jira — that's
+  Confluence's role now.
+
+What is **not** verified and should not be assumed: that any given session has already
+completed the Jira/Confluence MCP authentication above, or has GitHub tooling (`gh`)
+installed and authenticated — both depend on actions the person running the session
+takes, which this framework documents but does not perform for you. If a required tool
+is missing or unauthenticated, report that blocker rather than claim the step ran.
