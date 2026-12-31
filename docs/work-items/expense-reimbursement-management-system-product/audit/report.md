@@ -152,3 +152,5 @@ None.
 - 17:19  **You said:** yes publish
 - 17:26  **You said:** commit and push for current branch now
 - 17:31  **You said:** look good push them all /pr-preparation
+- 17:46  **You said:** resolve the conflict for the raised PR
+- 17:58  **You said:** commit all these changes and again rase and PR

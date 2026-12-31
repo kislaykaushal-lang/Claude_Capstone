@@ -1010,6 +1010,20 @@
       "type": "user_comment",
       "by": "user",
       "comment": "look good push them all /pr-preparation"
+    },
+    {
+      "seq": 129,
+      "ts": "2026-12-31T12:16:47+00:00",
+      "type": "user_comment",
+      "by": "user",
+      "comment": "resolve the conflict for the raised PR"
+    },
+    {
+      "seq": 130,
+      "ts": "2026-12-31T12:28:18+00:00",
+      "type": "user_comment",
+      "by": "user",
+      "comment": "commit all these changes and again rase and PR"
     }
   ]
 }
