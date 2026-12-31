@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: expense
+  main:
+    banner-mode: "off"
+  jpa:
+    open-in-view: false
+  h2:
+    console:
+      enabled: false
+
+logging:
+  structured:
+    format:
+      # Built-in ECS JSON with exception messages removed (NFR-02).
+      console: com.example.expense.common.logging.SanitisingLogFormatter
+      file: com.example.expense.common.logging.SanitisingLogFormatter
+
+# Secrets come from the environment and have no default. See SigningKeys and UserSeeder for which
+# of them each profile requires.
+app:
+  security:
+    jwt:
+      signing-key: ${APP_JWT_SIGNING_KEY:}
+      token-lifetime: 30m
+  seed:
+    password: ${APP_SEED_PASSWORD:}
+    admin:
+      username: ${APP_BOOTSTRAP_ADMIN_USERNAME:}
+      password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}

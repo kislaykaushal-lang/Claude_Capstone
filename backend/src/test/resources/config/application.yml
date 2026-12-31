@@ -1,0 +1,8 @@
+# Test-only values, never used outside the test run. No signing key is committed: the "test" and
+# "local" profiles generate one, and the no-profile tests supply a random one.
+app:
+  seed:
+    password: test-only-seed-password
+    admin:
+      username: bootstrap-admin
+      password: test-only-bootstrap-password
