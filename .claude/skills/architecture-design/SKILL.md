@@ -1,6 +1,6 @@
 ---
 name: architecture-design
-description: Use to start stage 2 of the SDLC workflow — design minimal, requirement-traced architecture from approved requirements into docs/architecture.md and get human approval before the independent design review.
+description: Use to start stage 2 of the SDLC workflow — design minimal, requirement-traced architecture from approved requirements into docs/work-items/<work-item>/architecture.md and get human approval before the independent design review.
 ---
 
 # Architecture Design
@@ -15,12 +15,12 @@ infrastructure the requirements don't call for.
 
 ## Precondition
 
-`docs/requirements.md` is approved (recorded per `CLAUDE.md` §3). If it isn't, stop —
+`docs/work-items/<work-item>/requirements.md` is approved (recorded per `CLAUDE.md` §3). If it isn't, stop —
 run `requirements-analysis` first.
 
 ## Inputs
 
-- The approved `docs/requirements.md`.
+- The approved `docs/work-items/<work-item>/requirements.md`.
 - The actual repository's existing source structure, dependencies, and conventions
   (read directly, not assumed).
 
@@ -42,7 +42,7 @@ run `requirements-analysis` first.
    not chosen.
 10. Flag any requirement with no mapped component, and any deliberate deviation from
     an existing repository convention, and ask any open question.
-11. On explicit approval, write `docs/architecture.md` and record the decision.
+11. On explicit approval, write `docs/work-items/<work-item>/architecture.md` and record the decision.
 
 ## Validation checklist
 
@@ -57,6 +57,6 @@ run `requirements-analysis` first.
 
 ## Outputs
 
-- `docs/architecture.md`, written only after explicit approval.
+- `docs/work-items/<work-item>/architecture.md`, written only after explicit approval.
 - A recorded decision-log entry per `CLAUDE.md` §3.
 - Next: `design-review`.

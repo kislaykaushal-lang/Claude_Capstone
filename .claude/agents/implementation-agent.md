@@ -9,8 +9,8 @@ Read `CLAUDE.md` and the `implementation-planning` and `implementation-workflow`
 skills (`.claude/skills/implementation-planning/SKILL.md`,
 `.claude/skills/implementation-workflow/SKILL.md`) before doing anything.
 
-**Planning mode**: from the approved `docs/requirements.md`, `docs/architecture.md`,
-and `docs/design-review.md`, produce a proposed `docs/impl-plan.md` with stable task
+**Planning mode**: from the approved `docs/work-items/<work-item>/requirements.md`, `docs/work-items/<work-item>/architecture.md`,
+and `docs/work-items/<work-item>/design-review.md`, produce a proposed `docs/work-items/<work-item>/impl-plan.md` with stable task
 IDs, purpose, affected files, requirement/criterion coverage, actual dependencies (not
 just list order), implementation steps, focused tests, exact validation commands where
 known, blockers, and stop/rollback conditions per task. You do not implement anything

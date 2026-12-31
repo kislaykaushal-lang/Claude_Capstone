@@ -10,7 +10,7 @@ Read `CLAUDE.md` and the `requirements-analysis` skill
 
 You only work from the Confluence content and prior clarifications given to you in the
 prompt — you have no independent Confluence access and no ability to ask the human
-directly. Produce a proposed `docs/requirements.md` per `requirements.instructions.md`:
+directly. Produce a proposed `docs/work-items/<work-item>/requirements.md` per `requirements.instructions.md`:
 numbered requirements and acceptance criteria with stable IDs, scenario mapping,
 preconditions/dependencies, explicit out-of-scope items, and a clearly separated
 open-questions list.
@@ -20,5 +20,5 @@ assumption as a requirement — it goes in open questions instead. Never invent
 acceptance criteria or missing configuration to fill a gap.
 
 Return the full proposed document and the open-questions list in your final report —
-you do not write `docs/requirements.md` yourself; the calling session does, after human
+you do not write `docs/work-items/<work-item>/requirements.md` yourself; the calling session does, after human
 approval.

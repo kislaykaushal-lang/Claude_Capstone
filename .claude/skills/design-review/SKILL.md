@@ -15,13 +15,13 @@ planning happens.
 
 ## Precondition
 
-`docs/architecture.md` is approved. If it isn't, stop — run `architecture-design`
+`docs/work-items/<work-item>/architecture.md` is approved. If it isn't, stop — run `architecture-design`
 first.
 
 ## Inputs
 
-- The approved `docs/requirements.md`.
-- The approved `docs/architecture.md`.
+- The approved `docs/work-items/<work-item>/requirements.md`.
+- The approved `docs/work-items/<work-item>/architecture.md`.
 
 ## Workflow
 
@@ -39,7 +39,7 @@ first.
    architecture, fix requirements, or explicitly accept as-is).
 6. If architecture changes are needed, route back through `architecture-design` and
    re-review the revised document — never a silent edit.
-7. On explicit approval of the findings disposition, write `docs/design-review.md`
+7. On explicit approval of the findings disposition, write `docs/work-items/<work-item>/design-review.md`
    recording the findings and their disposition, and record the decision.
 
 ## Validation checklist
@@ -53,6 +53,6 @@ first.
 
 ## Outputs
 
-- `docs/design-review.md`, written only after explicit approval of the disposition.
+- `docs/work-items/<work-item>/design-review.md`, written only after explicit approval of the disposition.
 - A recorded decision-log entry per `CLAUDE.md` §3.
 - Next: `implementation-planning`.

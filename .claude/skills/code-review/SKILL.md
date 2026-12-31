@@ -14,7 +14,7 @@ it's accepted — catching real correctness/safety/test-coverage problems, not t
 
 ## Precondition
 
-At least one task from `docs/impl-plan.md` has been implemented with real validation
+At least one task from `docs/work-items/<work-item>/impl-plan.md` has been implemented with real validation
 results recorded.
 
 ## Inputs
@@ -42,7 +42,7 @@ results recorded.
 12. Once findings are fixed or explicitly accepted, ask for a **separate**, explicit
     human acceptance of the reviewed changes — distinct from the findings-disposition
     approval in step 10 — and record both decisions. Write
-    `docs/code-review-report.md`.
+    `docs/work-items/<work-item>/code-review-report.md`.
 
 ## Validation checklist
 
@@ -56,5 +56,5 @@ results recorded.
 
 ## Outputs
 
-- `docs/code-review-report.md`, written once both approvals above are recorded.
+- `docs/work-items/<work-item>/code-review-report.md`, written once both approvals above are recorded.
 - Next: `verification`.
