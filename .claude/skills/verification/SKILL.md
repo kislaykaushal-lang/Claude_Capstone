@@ -39,7 +39,7 @@ at the end of `code-review`).
 5. Report missing tools (no runner configured, no CI access, etc.) as explicit
    blockers.
 6. Roll results up honestly: never report a whole story as verified when only some
-   tasks were actually checked. Write `docs/verification-report.md`.
+   tasks were actually checked. Write `docs/work-items/<work-item>/verification-report.md`.
 
 ## Validation checklist
 
@@ -50,6 +50,6 @@ at the end of `code-review`).
 
 ## Outputs
 
-- `docs/verification-report.md`.
+- `docs/work-items/<work-item>/verification-report.md`.
 - Explicit list of unresolved risks and missing tools/tests.
 - Next: `pr-preparation`.

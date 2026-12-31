@@ -1,3 +1,10 @@
+.env
 __pycache__/
+docs/work-items/*/audit/*.bak
+docs/work-items/*/audit/*.tmp
+docs/work-items/*/audit/*.corrupt
+docs/work-items/*/audit/.lock
+docs/work-items/*/audit/hook-errors.log
+backend/target/
 *.pyc
 .pytest_cache/

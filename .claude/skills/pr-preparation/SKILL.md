@@ -28,7 +28,7 @@ changes about to be published.
 1. Inspect the full scope: staged/unstaged/untracked state, remote, branches,
    existing commits, outgoing diff. Check for secrets and unrelated/generated files.
    Never stage the whole workspace indiscriminately.
-2. Write `docs/pr-description.md`: title, brief summary, changes, verified Confluence
+2. Write `docs/work-items/<work-item>/pr-description.md`: title, brief summary, changes, verified Confluence
    page reference where applicable, exact validation results, limitations, and a
    reviewer checklist.
 3. Update root `CHANGELOG.md` under `Unreleased`, grouped `Added`/`Changed`/`Fixed`/
@@ -60,6 +60,6 @@ changes about to be published.
 
 ## Outputs
 
-- `docs/pr-description.md` and the `CHANGELOG.md` update.
+- `docs/work-items/<work-item>/pr-description.md` and the `CHANGELOG.md` update.
 - The verified PR URL/number/state/branches/head-SHA, or the exact publication
   blocker.

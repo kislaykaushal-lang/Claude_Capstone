@@ -92,6 +92,12 @@ unattended/background/autonomous mode.
 
 If a required approval is missing, **stop** and ask. Do not proceed "provisionally."
 
+**Task loop.** When the human types `/sdlc-loop <task ids>`, that is explicit approval to
+implement exactly the listed tasks and to fix test failures and review findings within
+their scope, for at most three fix rounds each, without asking again per fix. It never
+covers unlisted tasks, changes to approved documents or new dependencies, acceptance of
+the reviewed changes, or publication. Only the human can invoke it.
+
 Record every decision in the artifact it belongs to:
 
 ```text
@@ -107,7 +113,7 @@ answer before treating the related artifact section as settled.
 
 ## 4. Publication requires combined, explicit authorization
 
-Approving `docs/pr-description.md` by itself does **not** authorize commit, push, or PR
+Approving `docs/work-items/<work-item>/pr-description.md` by itself does **not** authorize commit, push, or PR
 creation. A single explicit human reply must approve the document **and** authorize all
 three operations, for the exact scope just presented (files, commit content, branches).
 Once that combined authorization is given for a scope, don't re-ask for the same scope
@@ -162,7 +168,7 @@ root `CHANGELOG.md` that aren't tied to a ticket) also never happens directly on
 2. Inspect the full scope: staged/unstaged/untracked work, remote state, feature/base
    branches, existing commits, and the outgoing diff. Check for secrets and unrelated or
    generated files. Never stage the whole workspace indiscriminately.
-3. Prepare `docs/pr-description.md` (title, summary, changes, verified Confluence page
+3. Prepare `docs/work-items/<work-item>/pr-description.md` (title, summary, changes, verified Confluence page
    reference where applicable, exact validation results, limitations, reviewer
    checklist) and update root `CHANGELOG.md`.
 4. Present the final scope, proposed commit, remote, source/target branches, and the PR
@@ -225,19 +231,31 @@ them in order; each one's output is a precondition for the next.
 
 | # | Skill | Produces | Precondition |
 |---|---|---|---|
-| 1 | `requirements-analysis` | `docs/requirements.md` | Branch + Confluence space check done |
-| 2 | `architecture-design` | `docs/architecture.md` | Requirements approved |
-| 3 | `design-review` | `docs/design-review.md` | Architecture approved |
-| 4 | `implementation-planning` | `docs/impl-plan.md` | Design review disposition approved |
+| 1 | `requirements-analysis` | `docs/work-items/<work-item>/requirements.md` | Branch + Confluence space check done |
+| 2 | `architecture-design` | `docs/work-items/<work-item>/architecture.md` | Requirements approved |
+| 3 | `design-review` | `docs/work-items/<work-item>/design-review.md` | Architecture approved |
+| 4 | `implementation-planning` | `docs/work-items/<work-item>/impl-plan.md` | Design review disposition approved |
 | 5 | `implementation-workflow` | one task's diff + tests (repeat per task) | Plan approved; task dependency-ready |
-| 6 | `code-review` | `docs/code-review-report.md` | At least one task implemented |
-| 7 | `verification` | `docs/verification-report.md` | Reviewed changes accepted |
+| 6 | `code-review` | `docs/work-items/<work-item>/code-review-report.md` | At least one task implemented |
+| 7 | `verification` | `docs/work-items/<work-item>/verification-report.md` | Reviewed changes accepted |
 | 8 | `pr-preparation` | verified, open PR + `CHANGELOG.md` update | Verification passing/accepted |
 
 Read-only stages (1, 2, 3, 6's findings, 7) return proposals/findings — Claude writes
 the approved `docs/*.md` artifact itself only after the human has actually approved it.
 Stage 5 is the only stage that edits production source/test code in the normal
 workflow. Stage 8 is the only stage that publishes.
+
+Commands for running the workflow, one file each in `.claude/commands/`:
+
+| Command | Does |
+|---|---|
+| `/sdlc-start <page title>` | start or resume from a Confluence page |
+| `/sdlc-status` | current stage, blockers, next step |
+| `/sdlc-decide <decision> [task] <comment>` | record your approval or change request (only you can invoke it) |
+| `/sdlc-loop <task ids>` | implement, test, review and fix those tasks in the background (only you can invoke it) |
+| `/sdlc-errors` | explain errors in the audit log |
+| `/sdlc-resolve <event> <comment>` | clear a failure you fixed (only you can invoke it) |
+| `/sdlc-check` | framework tests and document consistency |
 
 ## 10. Agent responsibilities
 
@@ -251,6 +269,11 @@ itself. `pr-agent` is the only agent that commits, pushes, or creates a PR, and 
 once the combined authorization in §4 is given. `sdlc-orchestrator` owns sequencing,
 branch checks, delegation, and approval recording, and does not implement, review, or
 verify anything itself.
+
+Three advisory agents support any stage, are read-only and approve nothing:
+`security-review-agent` (design and code security), `error-triage-agent` (errors in the
+audit log) and `docs-consistency-agent` (framework documents against this file).
+`test-agent` runs one task's tests and reports pass or fail; it never edits.
 
 ## 11. Code change discipline
 
@@ -270,20 +293,17 @@ framework was built:
 
 - **Subagents** (`.claude/agents/*.md`): plain `.md` files (not `.agent.md`),
   auto-discovered with no registration step. `name` and `description` are required
-  front matter; `tools` and `model` are optional. This framework's 9 agents use this
+  front matter; `tools` and `model` are optional. This framework's 13 agents use this
   verified format directly.
-- **Skills** (`.claude/skills/<name>/SKILL.md`): the native project-level custom-command
-  mechanism — there is no separate `.claude/commands/` directory in this Claude Code
-  version. Skills are auto-discovered, invocable as `/<name>`, and auto-invoked by
-  Claude when their `description` matches the current task. This framework's 8 stage
-  skills use this format directly.
+- **Skills** (`.claude/skills/<name>/SKILL.md`): auto-discovered, invocable as `/<name>`,
+  and auto-invoked when their `description` matches the task. This framework's 8 stage
+  procedures are skills.
+- **Commands** (`.claude/commands/<name>.md`): the `/sdlc-*` commands people type. Claude
+  Code treats them much like skills.
 - **Hooks**: Claude Code has a real, documented, executable hooks system
   (`PreToolUse`, `PostToolUse`, `SessionStart`, etc., configured in
-  `.claude/settings.json`). This framework does **not** configure any — the checks
-  described in each skill's validation checklist are manual/agent checks performed by
-  the orchestrator or a human, not automatic enforcement. If you want real enforcement,
-  wire up actual hooks against the checklists already written and test them — don't
-  assume this framework did that for you.
+  `.claude/settings.json`). This framework configures them only for the audit log and
+  stage gate in §13. The checks in each skill's validation checklist remain manual.
 
 - **Project MCP servers** (`.mcp.json`, repo root): defines `jira` and `confluence` as
   remote HTTP-transport MCP servers (`https://mcp.epam.com/mcp/jira` and
@@ -304,3 +324,58 @@ completed the Jira/Confluence MCP authentication above, or has GitHub tooling (`
 installed and authenticated — both depend on actions the person running the session
 takes, which this framework documents but does not perform for you. If a required tool
 is missing or unauthenticated, report that blocker rather than claim the step ran.
+
+## 13. State and audit log
+
+Documents are grouped by work item (`<work-item>` is the branch name without `feature/`):
+
+```text
+docs/
+  work-items/<work-item>/
+    requirements.md, architecture.md, design-review.md, impl-plan.md,
+    code-review-report.md, verification-report.md, pr-description.md
+    audit/
+      audit-log.json   append-only events, the only source of truth
+      state.json       current state, regenerated from the log
+      report.md        plain-language run report: status, progress, problems, approvals, story
+      details.md       every agent run and event in full tables
+  framework/           documents about the framework itself
+```
+
+Never edit anything in `audit/` by hand. `scripts/sdlc_state.py` changes state:
+
+```text
+python scripts/sdlc_state.py status
+python scripts/sdlc_state.py report      # rebuild report.md and state.json
+python scripts/sdlc_state.py start --title "<page title>"
+python scripts/sdlc_state.py dispatch --stage <stage> [--task <id>]
+python scripts/sdlc_state.py result --stage <stage> --status completed|failed [--message "<exact error>"]
+python scripts/sdlc_state.py decision --stage <stage> [--task <id>] --decision approved|rejected|changes_requested --by "<name>" --comment "<their words>"
+python scripts/sdlc_state.py exec --stage <stage> -- <command that is safe to repeat>
+python scripts/sdlc_state.py task-done --task <id> --comment "<test and review evidence>"
+python scripts/sdlc_state.py resolve --failure <event number> --by "<name>" --comment "<fix or access granted>"
+python scripts/sdlc_state.py stop|resume --comment "<why>"
+```
+
+- Run `status` before resuming work; never infer the stage from memory.
+- Record a `decision` only after the human actually gave it, quoting their words. The
+  tool cannot verify who typed it; check it against the `user_comment` events.
+- An approval goes stale when its artifact changes or an earlier stage is redone.
+- Hooks (`scripts/sdlc_hook.py`) record user messages, agent calls and failed tool
+  calls. On `feature/*` branches they block a specialist agent whose earlier stages are
+  not approved, and block it too if the log cannot be read.
+- Tests: `python -m unittest discover -s tests`.
+
+### Error handling
+
+| Class | Examples | Handling |
+|---|---|---|
+| transient | timeout, rate limit, 502/503, connection reset, agent crash | retry, at most 3 attempts, then ask the human |
+| permission | 401/403, access denied, not logged in | never retry; say which access is needed; wait for `resolve` |
+| other | bad input, validation, missing file | never retry; fix the cause; record `resolve` |
+
+Every error goes to the audit log with its class and appears in the Errors section of
+`report.md`. Failed agents and `exec` commands block the work item until cleared. Other
+tool errors and refused commands are recorded but do not block. Secrets are redacted
+before logging, on a best-effort pattern match. If the log itself cannot be written, the
+hook writes to `audit/hook-errors.log`.

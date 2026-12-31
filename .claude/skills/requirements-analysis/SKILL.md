@@ -1,6 +1,6 @@
 ---
 name: requirements-analysis
-description: Use to start or resume stage 1 of the SDLC workflow — extract testable, traceable requirements from space-verified Confluence page content into docs/requirements.md and get human approval before architecture work starts.
+description: Use to start or resume stage 1 of the SDLC workflow — extract testable, traceable requirements from space-verified Confluence page content into docs/work-items/<work-item>/requirements.md and get human approval before architecture work starts.
 ---
 
 # Requirements Analysis
@@ -10,7 +10,7 @@ Rulebook: `CLAUDE.md` §1–§3, §8.
 ## Purpose
 
 Turn space-verified Confluence content for one page into a structured, numbered,
-traceable `docs/requirements.md` a human can approve with confidence — and that
+traceable `docs/work-items/<work-item>/requirements.md` a human can approve with confidence — and that
 architecture work can be built on without re-deriving intent from the raw page.
 
 ## Precondition
@@ -41,7 +41,7 @@ first — don't extract requirements on the wrong branch or from an unauthorized
    is never a requirement — it's an open question.
 7. Ask every open question in the main conversation and wait.
 8. Once questions are resolved (or explicitly deferred by the human), present the final
-   document for approval. On explicit approval, write `docs/requirements.md` and
+   document for approval. On explicit approval, write `docs/work-items/<work-item>/requirements.md` and
    record the decision per `CLAUDE.md` §3.
 
 ## Validation checklist
@@ -54,6 +54,6 @@ first — don't extract requirements on the wrong branch or from an unauthorized
 
 ## Outputs
 
-- `docs/requirements.md`, written only after explicit approval.
+- `docs/work-items/<work-item>/requirements.md`, written only after explicit approval.
 - A recorded decision-log entry per `CLAUDE.md` §3.
 - Next: `architecture-design`.
