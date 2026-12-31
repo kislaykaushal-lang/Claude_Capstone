@@ -97,18 +97,22 @@ CHANGELOG.md                Root changelog (Unreleased + released sections).
 CLAUDE.md                   Shared rulebook and Claude Code entry point — loaded
                              automatically every session.
 .claude/
-  agents/*.md                Nine bounded-responsibility subagent definitions.
+  agents/*.md                Thirteen bounded-responsibility subagent definitions.
+  commands/*.md              The /sdlc-* commands you type.
   skills/*/SKILL.md          Eight stage skills (requirements-analysis through
                               pr-preparation): purpose, precondition, inputs,
                               workflow, validation checklist, outputs.
-  hooks-guidance.md           Documented manual/agent checks — NOT wired to Claude
-                              Code's real hooks system unless you build that yourself.
-docs/                        Created only as real stages run and are approved:
-  requirements.md, architecture.md, design-review.md, impl-plan.md,
-  code-review-report.md, verification-report.md, pr-description.md
-  archive/<slugified-confluence-page-title>/  Historical artifacts, preserved only by
-                              agreement.
+  hooks-guidance.md           Manual/agent checks that the hooks do not enforce.
+  settings.json               Hooks for the audit log and the stage gate.
+scripts/                     State machine, audit log hook and error classification.
+tests/                       Tests for the scripts.
+docs/
+  work-items/<work-item>/    Stage documents for one work item, plus audit/.
+  framework/                 Documents about the framework itself.
 ```
+
+State, audit log and error handling are described in `CLAUDE.md` section 13. Check
+where a work item stands with `python scripts/sdlc_state.py status`.
 
 ## Root changelog
 

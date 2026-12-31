@@ -14,13 +14,13 @@ minimal correct change, test it, validate it for real, and record the real outco
 
 ## Precondition
 
-`docs/impl-plan.md` is approved, and the task about to run is dependency-ready (its
+`docs/work-items/<work-item>/impl-plan.md` is approved, and the task about to run is dependency-ready (its
 listed dependencies are actually done, not just earlier in the task order). If either
 isn't true, stop.
 
 ## Inputs
 
-- The approved `docs/impl-plan.md`.
+- The approved `docs/work-items/<work-item>/impl-plan.md`.
 - The one task selected for this pass.
 
 ## Workflow
@@ -34,7 +34,7 @@ isn't true, stop.
    features.
 4. Add the focused unit/integration test(s) the plan specified for this task.
 5. Run the task's real validation command(s) and capture the actual output.
-6. Update the task's status in `docs/impl-plan.md` based on the actual result — never
+6. Update the task's status in `docs/work-items/<work-item>/impl-plan.md` based on the actual result — never
    a predicted or expected one — and record the approval decision.
 7. If something found during implementation would require an architecture change, stop
    and report it instead of changing architecture silently.
@@ -55,6 +55,6 @@ identical in scope.
 ## Outputs
 
 - The diff, added tests, and real validation result for this one task.
-- Updated task status in `docs/impl-plan.md`.
+- Updated task status in `docs/work-items/<work-item>/impl-plan.md`.
 - Next: `code-review` (after one or more tasks), or repeat this skill for the next
   task.

@@ -1,19 +1,17 @@
-# Hooks — guidance, not configured here
+# Hooks and manual checks
 
-Claude Code has a real, documented, executable hooks system (events like
-`PreToolUse`, `PostToolUse`, `SessionStart`, `Stop`, etc., configured in
-`.claude/settings.json` or `.claude/settings.local.json`). **This framework does not
-configure any of them.** The checks below are things the orchestrator or a human
-should perform manually at each stage boundary — not something currently enforced
-automatically. If you want real enforcement, write an actual `.claude/settings.json`
-hook against the checks below and test it; don't assume this framework already did
-that for you.
+`.claude/settings.json` configures hooks for the audit log and the stage gate only
+(`CLAUDE.md` section 13): they record typed messages, agent calls and failed tool calls,
+and block a specialist agent whose earlier stages are not approved.
+
+The checks below are not enforced by those hooks. The orchestrator or a human performs
+them at each stage boundary.
 
 ## Before implementation (`implementation-planning` → `implementation-workflow`)
 
 - Current branch is the correct `feature/<slugified-confluence-page-title>`, not `main`
   or another ticket's branch.
-- `docs/requirements.md`, `docs/architecture.md`, and `docs/design-review.md` are
+- `docs/work-items/<work-item>/requirements.md`, `docs/work-items/<work-item>/architecture.md`, and `docs/work-items/<work-item>/design-review.md` are
   approved for this exact revision — not a stale approval for an earlier draft.
 - The specific task about to run has its own approval, and its listed dependencies
   are actually complete, not just earlier in the plan's task order.
@@ -31,7 +29,7 @@ that for you.
 ## After implementation (`implementation-workflow` → `code-review`)
 
 - The task's focused tests actually ran, and the real result (not an expectation) is
-  recorded in `docs/impl-plan.md`.
+  recorded in `docs/work-items/<work-item>/impl-plan.md`.
 - The diff contains no unexpected files (nothing outside the task's stated scope, no
   generated artifacts that shouldn't be committed).
 - The change still matches the approved plan — any discovered need to deviate was
@@ -39,7 +37,7 @@ that for you.
 
 ## Before PR (`verification` → `pr-preparation`)
 
-- `docs/code-review-report.md` and `docs/verification-report.md` are current for the
+- `docs/work-items/<work-item>/code-review-report.md` and `docs/work-items/<work-item>/verification-report.md` are current for the
   exact changes about to be published, not stale from an earlier revision.
 - Every code-review finding is fixed or explicitly accepted, and the reviewed
   changes have been explicitly accepted by the human (a separate checkpoint from

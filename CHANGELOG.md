@@ -20,7 +20,23 @@ reference.
   (`https://mcp.epam.com/mcp/jira`, `https://mcp.epam.com/mcp/kb`). Declares the
   connection only — no credentials; authentication happens on first actual tool use.
 
+- Event-sourced audit log with generated `state.json` and report
+  (`scripts/sdlc_state.py`), hooks that record user messages, agent calls and tool errors
+  and gate specialist agents, error classification with retry and redaction, and tests.
+- Advisory subagents: `security-review-agent`, `error-triage-agent`,
+  `docs-consistency-agent`; and `test-agent`, which runs a task's tests.
+- `/sdlc-start`, `/sdlc-status`, `/sdlc-decide`, `/sdlc-loop`, `/sdlc-errors`,
+  `/sdlc-resolve` and `/sdlc-check` commands in `.claude/commands/`.
+- `/sdlc-loop`: approval of named tasks covers their test and review fixes, for at most
+  three fix rounds (`CLAUDE.md` §3), enforced by the state tool.
+- Plain-language run report (`report.md`) with completed, in-progress and pending tasks,
+  full tables in `details.md`, and a `task-done` command.
+- `docs/framework/workflow-guide.md` explaining the workflow, agents and commands.
+- `.gitignore` for `.env`, Python caches and temporary audit files.
+
 ### Changed
+- Stage documents moved from `docs/` to `docs/work-items/<work-item>/`; framework
+  documents to `docs/framework/`.
 - Migrated the SDLC framework's source of truth from Jira stories to
   space-verified Confluence pages: `CLAUDE.md` (§1 authorization boundaries, §2
   source-of-truth rules, §3 decision record format, §6 branch-first lifecycle, §7

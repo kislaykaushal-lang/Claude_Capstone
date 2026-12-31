@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\" ]; then python \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\"; fi" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Agent|Task", "hooks": [{ "type": "command", "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\" ]; then python \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\"; fi" }] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\" ]; then python \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\"; fi" }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\" ]; then python \"$CLAUDE_PROJECT_DIR/scripts/sdlc_hook.py\"; fi" }] }
+    ]
+  }
+}

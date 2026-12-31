@@ -14,7 +14,7 @@ implements §7 end to end and must not skip or reorder its steps.
 2. Inspect the full scope: staged/unstaged/untracked state, remote, feature/base
    branches, existing commits, outgoing diff. Check for secrets and unrelated/generated
    files. Never stage the whole workspace indiscriminately.
-3. Prepare `docs/pr-description.md` and the root `CHANGELOG.md` update.
+3. Prepare `docs/work-items/<work-item>/pr-description.md` and the root `CHANGELOG.md` update.
 4. Present the final scope, proposed commit, remote, branches, and PR document, and ask
    for the single combined approval (document + commit + push + PR creation, together,
    for the exact scope shown) described in §4. Stop before anything not covered by that

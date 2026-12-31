@@ -1,6 +1,6 @@
 ---
 name: implementation-planning
-description: Use to start stage 4 of the SDLC workflow — break approved, reviewed architecture into dependency-ordered implementation tasks in docs/impl-plan.md and get plan-level human approval before any production implementation.
+description: Use to start stage 4 of the SDLC workflow — break approved, reviewed architecture into dependency-ordered implementation tasks in docs/work-items/<work-item>/impl-plan.md and get plan-level human approval before any production implementation.
 ---
 
 # Implementation Planning
@@ -15,13 +15,13 @@ commands — not a vague restatement of the architecture.
 
 ## Precondition
 
-`docs/design-review.md` disposition is approved. If it isn't, stop — run
+`docs/work-items/<work-item>/design-review.md` disposition is approved. If it isn't, stop — run
 `design-review` first.
 
 ## Inputs
 
-- The approved `docs/requirements.md`, `docs/architecture.md`, and
-  `docs/design-review.md`.
+- The approved `docs/work-items/<work-item>/requirements.md`, `docs/work-items/<work-item>/architecture.md`, and
+  `docs/work-items/<work-item>/design-review.md`.
 
 ## Workflow
 
@@ -38,7 +38,7 @@ commands — not a vague restatement of the architecture.
 6. Leave every task's implementation approval/status field unset — plan-level approval
    covers the plan's shape, not any individual task's implementation (that's a
    separate checkpoint handled by `implementation-workflow`).
-7. Present the plan for approval. On explicit approval, write `docs/impl-plan.md` and
+7. Present the plan for approval. On explicit approval, write `docs/work-items/<work-item>/impl-plan.md` and
    record the decision.
 
 ## Validation checklist
@@ -51,6 +51,6 @@ commands — not a vague restatement of the architecture.
 
 ## Outputs
 
-- `docs/impl-plan.md`, written only after plan-level explicit approval.
+- `docs/work-items/<work-item>/impl-plan.md`, written only after plan-level explicit approval.
 - A recorded decision-log entry per `CLAUDE.md` §3.
 - Next: `implementation-workflow`, once per dependency-ready task.

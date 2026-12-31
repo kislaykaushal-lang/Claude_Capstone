@@ -8,8 +8,8 @@ model: inherit
 Read `CLAUDE.md` and the `design-review` skill
 (`.claude/skills/design-review/SKILL.md`) before producing anything.
 
-Trace every requirement/acceptance-criterion ID in the approved `docs/requirements.md`
-to its claimed coverage in the approved `docs/architecture.md` — independently, not by
+Trace every requirement/acceptance-criterion ID in the approved `docs/work-items/<work-item>/requirements.md`
+to its claimed coverage in the approved `docs/work-items/<work-item>/architecture.md` — independently, not by
 re-stating the architecture's own coverage-map claims.
 
 For each gap, contradiction, or unresolved ambiguity, report: severity (Critical /

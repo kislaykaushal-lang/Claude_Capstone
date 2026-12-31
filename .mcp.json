@@ -1,12 +1,15 @@
 {
   "mcpServers": {
-    "jira": {
-      "type": "http",
-      "url": "https://mcp.epam.com/mcp/jira"
-    },
-    "confluence": {
-      "type": "http",
-      "url": "https://mcp.epam.com/mcp/kb"
+    "github": {
+  		"type": "http",
+ 	 	"url": "https://api.githubcopilot.com/mcp/",
+  		"tools": ["*"]
+	},
+    "kb_confluence": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "mcp-atlassian==0.25.2", "mcp-atlassian", "--env-file", ".env"],
+      "tools": ["*"]
     }
   }
 }
